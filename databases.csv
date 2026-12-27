@@ -1,0 +1,2 @@
+tool,db_name,db_params,db_type,db_path
+metaphlan,mpa,,short,/home/liqbioplab/TFM/db/metaphlan
