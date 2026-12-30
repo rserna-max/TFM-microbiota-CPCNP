@@ -11,14 +11,14 @@
 ##############################################################################
 
 # Libraries ----
-
 library(survival)
+library(phyloseq)
+library(microbiome)
 
 # 1. Paths y parametros ----
 especies_file <- "~/TFM/diversidad/combined_relab_metaphlan_species.tsv" # tabla taxonomica combinada
 metadata_file <- "~/TFM/databases/NADIMII_BBDD_paperrevision_CORREGIDA_Bis_New_V2_recod_5y.txt" # metadata
 
-ancom_dir <- "~/TFM/abundancia_diferencial_taxonomico" # resultados del script 07
 salida_dir <- "~/TFM/supervivencia"
 
 # crear directorio de salida si no existe
@@ -28,15 +28,16 @@ dir.create(salida_dir, showWarnings = FALSE, recursive = TRUE)
 col_tiempo <- "PFS_month" 
 col_evento <- "PFS_status"
 
-variables <- c("pCR_analysis", "PFS_18m")
-alfa <- 0.05 # cutoff para el p nominal del ancom-bc2
+deteccion <- 0.001 # cutoff para la abundancia relativa (0.1%)
+prevalencia <- 0.1 # cutoff para la prevalencia (10%)
+alfa <- 0.05 # nivel de significacion para el p ajustado
 min_grupo <- 5 # numero de pacientes minimo por grupo para poder usar un cutoff
 
 # 2. Datos ----
 
 # Tabla de abundancias
 especies <- read.delim(especies_file, row.names = 1, check.names = FALSE)
-especies <- especies[grepl("k__Bacteria", rownames(especies)),]
+especies <- especies[grepl("k__Bacteria", rownames(especies)),] / 100
 rownames(especies) <- sub(".*s__", "", rownames(especies)) # nos quedamos con el nombre de la especie
 
 # Arreglo de formato para el metadaata
@@ -56,19 +57,13 @@ if (all(c(col_tiempo, col_evento) %in% colnames(metadata))) {
   print("CUIDADO: alguna de las variables de supervivencia libre de progresión no aparece en metadata")
 }
 
-# Selección de especies con q < 0.05 de ancombc2 an alguna de las comparaciones
-seleccion <- data.frame()
-for (v in variables) {
-  ancom <- read.csv(file.path(ancom_dir, paste0("ANCOMBC2_", v, ".csv")))
-  ancom <- ancom[which(ancom$p_adjustado < alfa),]
-  if (nrow(ancom) > 0) seleccion <- rbind(seleccion, data.frame(Especie = ancom$Especie,
-                                                                Variable = v))
-}
+# Filtrado de especies por deteccion y prevalencia, igual que en 07_ANCOMBC2.R
+ps <- phyloseq(otu_table(as.matrix(especies), taxa_are_rows = TRUE),
+               sample_data(metadata))
+ps <- core(ps, detection = deteccion, prevalence = prevalencia)
+print(paste("Especies tras el filtrado:", ntaxa(ps)))
 
-if (nrow(seleccion) == 0) stop("Ninguna especie con p < ", alfa)
-# Si una especie sale en las dos comparaciones se deja en una sola fila
-seleccion <- aggregate(Variable ~ Especie, seleccion, paste, collapse = " + ")
-print(paste("Especies seleccionadas:", nrow(seleccion)))
+especies <- as(otu_table(ps), "matrix")
 
 # 3. Puntos de corte ----
 # El objetivo es estratificar nuestra cohorte de estudio en dos grupos siendo el
@@ -96,8 +91,7 @@ cortar <- function(abundancia, corte) {
 # 4. Modelos de Cox ----
 resultados <- data.frame()
 
-for (i in 1:nrow(seleccion)) {
-  especie <- seleccion$Especie[i]
+for (especie in rownames(especies)) {
   abundancia <- as.numeric(especies[especie,])
   
   for (corte in c("det", "med")) {
@@ -112,22 +106,21 @@ for (i in 1:nrow(seleccion)) {
     p_logrank <- survdiff(Surv(tiempo, evento) ~ grupo, data = datos)$pvalue
     
     # Modelo Cox
+    # Si un grupo no tiene eventos el HR no se puede estimar (NA), pero el p si es valido
+    modelo <- suppressWarnings(coxph(Surv(tiempo, evento) ~ grupo + Batch_pre, data = datos))
+    modelo_batch <- coxph(Surv(tiempo, evento) ~ Batch_pre, data = datos)
+    p_cox <- anova(modelo_batch, modelo)[["Pr(>|Chi|)"]][2] # p del grupo ajustado por batch
     if (min(eventos) > 0) {
-      modelo <- coxph(Surv(tiempo, evento) ~ grupo + Batch_pre, data = datos)
-      modelo_batch <- coxph(Surv(tiempo, evento) ~ Batch_pre, data = datos)
-      cox <- summary(modelo)
-      hr <- cox$conf.int[1, c("exp(coef)", "lower .95", "upper .95")] # fila 1 = grupo
-      p_cox <- anova(modelo_batch, modelo)[["Pr(>|Chi|)"]][2] # p del grupo ajustado por batch
+      hr <- summary(modelo)$conf.int[1, c("exp(coef)", "lower .95", "upper .95")] # fila 1 = grupo
     } else {
       hr <- c(NA, NA, NA)
-      p_cox <- NA
     }
     
     resultados <- rbind(resultados, data.frame(
       Especie = especie,
-      Seleccionada_por = seleccion$Variable[i],
       Corte = corte,
-      Comparacion = paste(levels(grupo)[2], "vs", levels(grupo)[1]),
+      N = paste(n[2], "vs", n[1]), # pacientes por grupo, en el orden de Comparacion
+      Eventos = paste(eventos[2], "vs", eventos[1]),
       HR = hr[[1]],
       IC95_inf = hr[[2]],
       IC95_sup = hr[[3]],
@@ -137,9 +130,19 @@ for (i in 1:nrow(seleccion)) {
   }
 }
 
-# 5. Guardar resultados
-if (nrow(resultados) > 0) resultados <- resultados[order(resultados$p_logrank),]
-write.csv(resultados, file.path(salida_dir, "COX_PFS.csv"), row.names = FALSE)
+# 5. Correccion por comparaciones multiples (Benjamini-Hochberg) ----
+# Se corrige por separado en cada punto de corte
+resultados$p_cox_ajustado <- ave(resultados$p_cox, resultados$Corte,
+                                 FUN = function(p) p.adjust(p, method = "BH"))
+resultados$Significativa <- resultados$p_cox_ajustado < alfa
+
+print("Especies analizadas con cada punto de corte:")
+print(table(resultados$Corte))
+print(paste("Resultados con p ajustado <", alfa, ":", sum(resultados$Significativa)))
+
+# 6. Guardar resultados ----
+resultados <- resultados[order(resultados$p_cox),]
+write.csv(resultados, file.path(salida_dir, "COX_PFS_todas.csv"), row.names = FALSE)
 
 # Versiones de R y de los paquetes
 sessionInfo()
