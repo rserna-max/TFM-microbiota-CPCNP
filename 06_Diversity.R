@@ -33,7 +33,7 @@ suppressPackageStartupMessages({
 salida_dir <- "~/TFM/diversidad" # Directorio en el que se ubica la tabla combinada de taxonomia
 especies_file <- file.path(salida_dir, "combined_relab_metaphlan_species.tsv") # tabla de taxonomia combinada
 sgb_file  <- file.path(salida_dir, "combined_relab_metaphlan_sgb.tsv")
-metadata_file <- "~/TFM/NADIMII_BBDD_paperrevision_CORREGIDA_Bis_New_V2_recod_5y.txt" # metadata
+metadata_file <- "~/TFM/databases/NADIMII_BBDD_paperrevision_CORREGIDA_Bis_New_V2_recod_5y.txt" # metadata
 arbol_file     <- "~/TFM/db/mpa_vJun23_CHOCOPhlAnSGB_202307.nwk" # misma version que la base de MetaPhlAn
 
 figuras_dir <- file.path(salida_dir, "figuras")
