@@ -1,7 +1,7 @@
 # 08_COX.R
 #
-# Analisis de supervivencia (PFS) de las especies con q (p value ajustado) < 0.05 en ANCOM-BC2
-# (tnato significativas para pCR como para PFS). Para cada espcies se estratifica a
+# Analisis de supervivencia (PFS) de todas las especies que superan el filtrado de deteccion
+# y prevalencia (el mismo que en 07_ANCOMBC2.R). Para cada especie se estratifica a
 # los pacientes por deteccion y/o por la mediana de la abundancia de la bacteria
 # y se ajusta un modelo COX ajustado por batch
 #
@@ -119,6 +119,7 @@ for (especie in rownames(especies)) {
     resultados <- rbind(resultados, data.frame(
       Especie = especie,
       Corte = corte,
+      Comparacion = paste(levels(grupo)[2], "vs", levels(grupo)[1]),
       N = paste(n[2], "vs", n[1]), # pacientes por grupo, en el orden de Comparacion
       Eventos = paste(eventos[2], "vs", eventos[1]),
       HR = hr[[1]],
