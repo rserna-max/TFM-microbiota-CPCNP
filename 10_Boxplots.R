@@ -1,6 +1,6 @@
 # 10_Boxplots.R
 #
-# Boxplots de la abudnacia relativa de ls especies con p nominal < 0.05 en ANCOM-BC2
+# Boxplots de la abudnacia relativa de ls especies con q (p ajustado) < 0.05 en ANCOM-BC2
 # tanto para pCR como para PFS_18m comparando respuesta patologica completa vs no completa
 #
 # Antes de usar:     -> conda activate r_TFM
@@ -46,11 +46,11 @@ especies <- especies[, metadata$PatientID]
 respuesta <- factor(metadata$pCR_analysis, levels = c("Complete", "Non_complete"),
                     labels = c("Completa", "No completa"))
 
-# Selección de especies con p nominal < 0.05 de ancombc2 an alguna de las comparaciones
+# Selección de especies con q < 0.05 de ancombc2 an alguna de las comparaciones
 seleccion <- c()
 for (v in variables) {
   ancom <- read.csv(file.path(ancom_dir, paste0("ANCOMBC2_", v, ".csv")))
-  seleccion <- c(seleccion, ancom$Especie[which(ancom$p < alfa)])
+  seleccion <- c(seleccion, ancom$Especie[which(ancom$p_adjustado < alfa)])
 }
 seleccion <- unique(seleccion) # por si una especie sale en las dos comparaciones
 if (length(seleccion) == 0) stop("Ninguna especie con p < ", alfa)
