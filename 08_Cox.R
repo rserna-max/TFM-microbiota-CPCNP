@@ -1,6 +1,6 @@
 # 08_COX.R
 #
-# Analisis de supervivencia (PFS) de las especies con p nominal < 0.05 en ANCOM-BC2
+# Analisis de supervivencia (PFS) de las especies con q (p value ajustado) < 0.05 en ANCOM-BC2
 # (tnato significativas para pCR como para PFS). Para cada espcies se estratifica a
 # los pacientes por deteccion y/o por la mediana de la abundancia de la bacteria
 # y se ajusta un modelo COX ajustado por batch
@@ -56,11 +56,11 @@ if (all(c(col_tiempo, col_evento) %in% colnames(metadata))) {
   print("CUIDADO: alguna de las variables de supervivencia libre de progresión no aparece en metadata")
 }
 
-# Selección de especies con p nominal < 0.05 de ancombc2 an alguna de las comparaciones
+# Selección de especies con q < 0.05 de ancombc2 an alguna de las comparaciones
 seleccion <- data.frame()
 for (v in variables) {
   ancom <- read.csv(file.path(ancom_dir, paste0("ANCOMBC2_", v, ".csv")))
-  ancom <- ancom[which(ancom$p < alfa),]
+  ancom <- ancom[which(ancom$p_adjustado < alfa),]
   if (nrow(ancom) > 0) seleccion <- rbind(seleccion, data.frame(Especie = ancom$Especie,
                                                                 Variable = v))
 }
