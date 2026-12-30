@@ -1,7 +1,7 @@
 # 10_Boxplots.R
 #
 # Boxplots de la abudnacia relativa de ls especies con q (p ajustado) < 0.05 en ANCOM-BC2
-# tanto para pCR como para PFS_18m comparando respuesta patologica completa vs no completa
+# para pCR comparando respuesta patologica completa vs no completa
 #
 # Antes de usar:     -> conda activate r_TFM
 # Uso                -> Rscript 10_Boxplots.R
@@ -20,7 +20,7 @@ ancom_dir <- "~/TFM/abundancia_diferencial_taxonomico"
 salida_dir <- "~/TFM/abundancia_diferencial_taxonomico/boxplots"
 
 dir.create(salida_dir, showWarnings = FALSE, recursive = TRUE) # crear directorio de salida si no existe
-variables <- c("pCR_analysis", "PFS_18m")
+
 alfa <- 0.05 # cutoff para el p nominal del ancom-bc2
 colores <- c("Completa" = "#404969", "No completa" = "#ff7f50")
 
@@ -46,15 +46,10 @@ especies <- especies[, metadata$PatientID]
 respuesta <- factor(metadata$pCR_analysis, levels = c("Complete", "Non_complete"),
                     labels = c("Completa", "No completa"))
 
-# Selección de especies con q < 0.05 de ancombc2 an alguna de las comparaciones
-seleccion <- c()
-for (v in variables) {
-  ancom <- read.csv(file.path(ancom_dir, paste0("ANCOMBC2_", v, ".csv")))
-  seleccion <- c(seleccion, ancom$Especie[which(ancom$p_adjustado < alfa)])
-}
-seleccion <- unique(seleccion) # por si una especie sale en las dos comparaciones
-if (length(seleccion) == 0) stop("Ninguna especie con p < ", alfa)
-print(paste("Especies seleccionadas:", length(seleccion)))
+# Selección de especies con p ajustado < 0.05 en ANCOM-BC2 para la respuesta patologica
+ancom <- read.csv(file.path(ancom_dir, "ANCOMBC2_pCR_analysis.csv"))
+seleccion <- ancom$Especie[which(ancom$p_adjustado < alfa)]
+if (length(seleccion) == 0) stop("Ninguna especie con p ajustado < ", alfa)
 
 # 3. Boxplots ----
 
