@@ -21,7 +21,7 @@ salida_dir <- "~/TFM/abundancia_diferencial_taxonomico/boxplots"
 
 dir.create(salida_dir, showWarnings = FALSE, recursive = TRUE) # crear directorio de salida si no existe
 
-alfa <- 0.05 # cutoff para el p nominal del ancom-bc2
+alfa <- 0.05 # cutoff para el p ajustado del ancom-bc2
 colores <- c("Completa" = "#404969", "No completa" = "#ff7f50")
 
 # 2. Datos ----
