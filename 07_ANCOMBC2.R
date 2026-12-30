@@ -17,7 +17,7 @@ library(microbiome)
 
 # 1. Paths y parametros ----
 especies_file <- "~/TFM/diversidad/combined_relab_metaphlan_species.tsv" # tabla taxonomica combinada
-metadata_file <- "~/TFM/NADIMII_BBDD_paperrevision_CORREGIDA_Bis_New_V2_recod_5y.txt" # metadata
+metadata_file <- "~/TFM/databases/NADIMII_BBDD_paperrevision_CORREGIDA_Bis_New_V2_recod_5y.txt" # metadata
 salida_dir <- "~/TFM/abundancia_diferencial_taxonomico"
 
 dir.create(salida_dir, showWarnings = FALSE, recursive = TRUE) # crear directorio de salida si no existe
