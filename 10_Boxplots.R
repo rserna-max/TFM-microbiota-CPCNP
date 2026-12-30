@@ -71,9 +71,9 @@ for (especie in seleccion) {
     geom_point(position = position_jitter(width = 0.15, height = 0, seed = 123),
                alpha = 0.6) +
     annotate("text", x = 1.5, y = Inf, vjust = 1.8, size = 5, label = paste("Mann-Whitney,", texto_p)) +
-    scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0.05, 0.15))) +
+    scale_y_sqrt(limits = c(0, NA), expand = expansion(mult = c(0.05, 0.15))) +
     scale_fill_manual(values = colores) +
-    labs(title = gsub("_", " ", especie), x = "Respuesta patologica", y = "Abundancia relativa (%)") +
+    labs(title = gsub("_", " ", especie), x = "Respuesta patologica", y = "Abundancia relativa (%) en escala raiz") +
     theme_classic(base_size = 14) +
     theme(panel.border = element_rect(color = "black", fill = NA),
           plot.title = element_text(face = "bold.italic", hjust = 0.5),
