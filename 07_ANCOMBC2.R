@@ -14,6 +14,7 @@ library(ANCOMBC)
 library(ggplot2)
 library(phyloseq)
 library(microbiome)
+library(ggrepel)
 
 # 1. Paths y parametros ----
 especies_file <- "~/TFM/diversidad/combined_relab_metaphlan_species.tsv" # tabla taxonomica combinada
@@ -114,14 +115,15 @@ for (v in variables) {
   fig <- ggplot(tabla, aes(x = LFC, y = -log10(p), color = Significativa)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = "grey60") +
     geom_point(size = 2.5, alpha = 0.8) +
-    geom_text(data = tabla[tabla$Significativa, ], aes(label = gsub("_", " ", Especie)),
-              vjust = -1, size = 3, fontface = "italic", show.legend = FALSE) +
+        geom_text_repel(data = tabla[tabla$Significativa, ], aes(label = gsub("_", " ", Especie)),
+                    size = 3, fontface = "italic", show.legend = FALSE,
+                    box.padding = 0.5, max.overlaps = Inf, seed = 123) +
     scale_color_manual(values = c("FALSE" = "#404969", "TRUE" = "#ff7f50"),
                        labels = c("FALSE" = "No", "TRUE" = "Si")) +
     scale_x_continuous(expand = expansion(mult = 0.15)) +
     scale_y_continuous(expand = expansion(mult = c(0.05, 0.12))) +
     labs(title = paste(grupos[2], "vs", grupos[1]), x = "Log fold change (ln)", y = "-log10(p nominal)",
-         color = paste("p adjustado <", alfa)) +
+         color = paste("p ajustado <", alfa)) +
     theme_classic(base_size = 14) +
     theme(panel.border = element_rect(color = "black", fill = NA),
           plot.title = element_text(face = "bold", hjust = 0.5))
