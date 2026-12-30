@@ -122,7 +122,7 @@ for (v in variables) {
                        labels = c("FALSE" = "No", "TRUE" = "Si")) +
     scale_x_continuous(expand = expansion(mult = 0.15)) +
     scale_y_continuous(expand = expansion(mult = c(0.05, 0.12))) +
-    labs(title = paste(grupos[2], "vs", grupos[1]), x = "Log fold change (ln)", y = "-log10(p nominal)",
+    labs(title = paste(grupos[1], "vs", grupos[2]), x = "Log fold change (ln)", y = "-log10(p nominal)",
          color = paste("p ajustado <", alfa)) +
     theme_classic(base_size = 14) +
     theme(panel.border = element_rect(color = "black", fill = NA),
