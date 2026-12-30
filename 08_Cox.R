@@ -1,4 +1,4 @@
-# 08_COX.R
+# 08_Cox.R
 #
 # Analisis de supervivencia (PFS) de todas las especies que superan el filtrado de deteccion
 # y prevalencia (el mismo que en 07_ANCOMBC2.R). Para cada especie se estratifica a
@@ -6,7 +6,7 @@
 # y se ajusta un modelo COX ajustado por batch
 #
 # Antes de usar:     -> conda activate r_TFM
-# Uso                -> Rscript 08_COX.R
+# Uso                -> Rscript 08_Cox.R
 
 ##############################################################################
 
